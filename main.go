@@ -15,8 +15,8 @@ import (
 const usage = `reprise saves your setup and brings it back on a fresh install.
 
 Usage:
-  reprise capture    Save this machine's setup
-  reprise restore    Rebuild a saved setup on this machine
+  reprise capture --to <folder> [--machine <name>]    Save this machine's setup
+  reprise restore                                     Rebuild a saved setup on this machine
 `
 
 // main is where every Go program starts running.
@@ -31,7 +31,11 @@ func main() {
 	// switch picks one branch based on the command that was typed.
 	switch os.Args[1] {
 	case "capture":
-		fmt.Println("capture: not built yet")
+		// os.Args[2:] means "everything after the command", like --to E:\reprise.
+		if err := runCapture(os.Args[2:]); err != nil {
+			fmt.Fprintln(os.Stderr, "Error:", err) // errors go to stderr, normal output to stdout
+			os.Exit(1)
+		}
 	case "restore":
 		fmt.Println("restore: not built yet")
 	default:
