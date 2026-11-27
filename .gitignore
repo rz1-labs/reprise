@@ -2,3 +2,6 @@
 reprise
 reprise.exe
 dist/
+
+# Local test snapshots (they will hold personal files later)
+test-snapshots/
