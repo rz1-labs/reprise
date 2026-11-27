@@ -1,0 +1,78 @@
+# Settings reprise saves and restores on macOS.
+# Each entry says which "defaults" domain and key macOS keeps it under.
+# "restart" names an app to restart after changing it, so the change shows.
+
+- name: dark_mode
+  description: Use dark mode (the key is missing in light mode)
+  defaults:
+    domain: NSGlobalDomain
+    key: AppleInterfaceStyle
+    type: string
+
+- name: show_all_extensions
+  description: Show all file extensions in Finder
+  defaults:
+    domain: NSGlobalDomain
+    key: AppleShowAllExtensions
+    type: bool
+
+- name: key_repeat
+  description: How fast a held key repeats (lower is faster)
+  defaults:
+    domain: NSGlobalDomain
+    key: KeyRepeat
+    type: int
+
+- name: initial_key_repeat
+  description: How long before a held key starts repeating (lower is sooner)
+  defaults:
+    domain: NSGlobalDomain
+    key: InitialKeyRepeat
+    type: int
+
+- name: natural_scrolling
+  description: Natural scrolling direction
+  defaults:
+    domain: NSGlobalDomain
+    key: com.apple.swipescrolldirection
+    type: bool
+
+- name: dock_tile_size
+  description: Size of Dock icons
+  defaults:
+    domain: com.apple.dock
+    key: tilesize
+    type: float
+    restart: Dock
+
+- name: dock_orientation
+  description: Dock position (left, bottom or right)
+  defaults:
+    domain: com.apple.dock
+    key: orientation
+    type: string
+    restart: Dock
+
+- name: dock_autohide
+  description: Automatically hide and show the Dock
+  defaults:
+    domain: com.apple.dock
+    key: autohide
+    type: bool
+    restart: Dock
+
+- name: finder_show_hidden_files
+  description: Show hidden files in Finder
+  defaults:
+    domain: com.apple.finder
+    key: AppleShowAllFiles
+    type: bool
+    restart: Finder
+
+- name: finder_show_path_bar
+  description: Show the path bar at the bottom of Finder windows
+  defaults:
+    domain: com.apple.finder
+    key: ShowPathbar
+    type: bool
+    restart: Finder

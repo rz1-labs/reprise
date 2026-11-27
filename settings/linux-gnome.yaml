@@ -1,0 +1,63 @@
+# Settings reprise saves and restores on Linux with the GNOME desktop.
+# Each entry says which gsettings schema and key GNOME keeps it under.
+# You can see any of them with: gsettings get <schema> <key>
+
+- name: color_scheme
+  description: Dark or light style
+  gsettings:
+    schema: org.gnome.desktop.interface
+    key: color-scheme
+
+- name: gtk_theme
+  description: Theme for app windows
+  gsettings:
+    schema: org.gnome.desktop.interface
+    key: gtk-theme
+
+- name: icon_theme
+  description: Icon theme
+  gsettings:
+    schema: org.gnome.desktop.interface
+    key: icon-theme
+
+- name: favorite_apps
+  description: Apps pinned to the dock
+  gsettings:
+    schema: org.gnome.shell
+    key: favorite-apps
+
+- name: keyboard_layouts
+  description: Keyboard layouts and input sources
+  gsettings:
+    schema: org.gnome.desktop.input-sources
+    key: sources
+
+- name: switch_windows_shortcut
+  description: Shortcut to switch between windows
+  gsettings:
+    schema: org.gnome.desktop.wm.keybindings
+    key: switch-windows
+
+- name: mouse_speed
+  description: Mouse pointer speed
+  gsettings:
+    schema: org.gnome.desktop.peripherals.mouse
+    key: speed
+
+- name: touchpad_tap_to_click
+  description: Tap the touchpad to click
+  gsettings:
+    schema: org.gnome.desktop.peripherals.touchpad
+    key: tap-to-click
+
+- name: touchpad_natural_scroll
+  description: Natural scrolling on the touchpad
+  gsettings:
+    schema: org.gnome.desktop.peripherals.touchpad
+    key: natural-scroll
+
+- name: show_battery_percentage
+  description: Show the battery percentage in the top bar
+  gsettings:
+    schema: org.gnome.desktop.interface
+    key: show-battery-percentage

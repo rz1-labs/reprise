@@ -1,0 +1,77 @@
+# Settings reprise saves and restores on Windows.
+# Each entry says where Windows keeps the setting in the registry.
+# Only per-user settings (HKCU) are listed, so restoring never needs admin
+# rights and never touches machine-wide or hardware settings.
+#
+# To add a setting: copy an entry, give it a unique name, and test it with
+# "reprise capture" then "reprise restore --dry-run".
+
+- name: apps_dark_mode
+  description: Use dark mode for apps
+  registry:
+    key: HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize
+    value: AppsUseLightTheme
+    type: REG_DWORD
+
+- name: system_dark_mode
+  description: Use dark mode for Windows itself (taskbar, Start)
+  registry:
+    key: HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize
+    value: SystemUsesLightTheme
+    type: REG_DWORD
+
+- name: accent_color_on_taskbar
+  description: Show the accent colour on Start and the taskbar
+  registry:
+    key: HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize
+    value: ColorPrevalence
+    type: REG_DWORD
+
+- name: taskbar_alignment
+  description: Taskbar icons on the left (0) or centred (1)
+  registry:
+    key: HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced
+    value: TaskbarAl
+    type: REG_DWORD
+
+- name: show_file_extensions
+  description: Show file extensions like .txt in File Explorer
+  registry:
+    key: HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced
+    value: HideFileExt
+    type: REG_DWORD
+
+- name: show_hidden_files
+  description: Show hidden files in File Explorer
+  registry:
+    key: HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced
+    value: Hidden
+    type: REG_DWORD
+
+- name: mouse_speed
+  description: Pointer speed, from 1 to 20
+  registry:
+    key: HKCU\Control Panel\Mouse
+    value: MouseSensitivity
+    type: REG_SZ
+
+- name: mouse_acceleration
+  description: Enhance pointer precision
+  registry:
+    key: HKCU\Control Panel\Mouse
+    value: MouseSpeed
+    type: REG_SZ
+
+- name: keyboard_repeat_rate
+  description: How fast a held key repeats, from 0 to 31
+  registry:
+    key: HKCU\Control Panel\Keyboard
+    value: KeyboardSpeed
+    type: REG_SZ
+
+- name: keyboard_repeat_delay
+  description: How long before a held key starts repeating, from 0 to 3
+  registry:
+    key: HKCU\Control Panel\Keyboard
+    value: KeyboardDelay
+    type: REG_SZ
