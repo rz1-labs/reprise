@@ -89,6 +89,7 @@ reprise uses restic's encryption for this, so no file is ever stored in plain te
 
 - If you lose the passphrase, the snapshot cannot be opened. reprise says this clearly on first run.
 - The passphrase is never saved to disk by reprise. It can be typed in, or read from the `REPRISE_PASSWORD` environment variable.
+- reprise uses a restic already on your computer if there is one. Otherwise it downloads a pinned restic version from GitHub the first time, checks it against the SHA-256 fingerprint built into reprise, and keeps it in your user cache folder. So a fresh install still only needs the reprise program itself.
 
 ## 4. What a snapshot contains
 
@@ -179,7 +180,7 @@ personal_files:
 
 ## 6. User config (`reprise.config.yaml`)
 
-An optional file where you tell reprise what to add or skip:
+An optional file at `~/.reprise/reprise.config.yaml` where you tell reprise what to add or skip. It's saved inside every snapshot, so it comes back on restore too:
 
 ```yaml
 extra_paths:
@@ -197,10 +198,12 @@ skip_apps:
 1. **Pick the snapshot:** the newest one for the chosen machine, unless `--snapshot` says otherwise. Then **check** it was taken on the same OS. If not, stop with a clear message.
 2. **Get the installer ready.** Install Homebrew on macOS if missing. winget comes with Windows 11, and Linux already has its installer.
 3. **Install apps** from the list, one at a time, with progress shown as it goes (for example `[12/48] Installing Git...`). Apps already installed are skipped. This is slower than installing in one batch, but it's always clear which app failed.
-4. **Restore dotfiles and configs.** If a file already exists and differs, the old one is kept as `<name>.reprise-backup` first.
-5. **Apply settings** from the known list.
-6. **Restore personal files.**
-7. **Print a summary:** what was done, what failed, and the manual-install to-do list.
+4. **Restore dotfiles, configs and personal files.** The snapshot is unpacked into a temporary folder inside your home folder (`~/.reprise/restore-...`), then each file is moved into place. If a file already exists and differs, the old one is kept as `<name>.reprise-backup` first. Identical files are left alone.
+5. **Apply settings** from the known list, only where the current value differs.
+6. **Print a summary:** what was done, what failed, and the manual-install to-do list.
+
+The flags `--skip-apps`, `--skip-settings`, `--skip-dotfiles` and `--skip-personal` leave out a step, on both `capture` and `restore`.
+`--yes` answers "yes" to confirmation questions, for scripts.
 
 Rules for every step:
 
@@ -229,8 +232,6 @@ reprise is honest about these, and lists them in the summary:
 
 None right now.
 
-## Go notes for step 2
+## Where things are in the code
 
-When we start building `capture`, the manifest in section 5 becomes a Go **struct**, which is Go's way of grouping related data, like a form with named fields.
-Each section (apps, settings, dotfiles) becomes its own small **package**, which is Go's word for a folder of related code.
-We'll introduce each idea only when the code needs it.
+See the "How the code is laid out" table in the README. In short: each command has its own file at the top level, and each part of a snapshot (apps, settings, files) is its own package.
