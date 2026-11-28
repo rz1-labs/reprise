@@ -195,7 +195,7 @@ An optional file where you set your own paths and tell reprise what to add or sk
 Paths can start with `~` or use variables like `%USERPROFILE%` or `$HOME`.
 
 - `snapshot_folders`: used when `--to` or `--from` is left out. `capture` saves to all of them, skipping a drive letter that isn't connected. The other commands use the first that has snapshots in it.
-- `restic`: a restic program to use. `REPRISE_RESTIC` still wins over it. If the file isn't there, reprise says so and finds restic as usual.
+- `restic`: where to keep restic, for example on a USB drive. `REPRISE_RESTIC` still wins over it. If restic isn't there yet, reprise finds or downloads it as usual and copies it there, so the drive has it for a later offline restore.
 
 ```yaml
 snapshot_folders:

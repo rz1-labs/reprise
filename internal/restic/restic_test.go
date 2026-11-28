@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 )
 
@@ -88,5 +89,35 @@ func write(t *testing.T, path, content string) {
 	}
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// With a preferred path that has no restic yet, Find copies restic there,
+// like onto a USB drive, and uses that copy from then on.
+func TestFindCopiesToPreferredPath(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("PATH lookup needs a .exe on Windows")
+	}
+	src := filepath.Join(t.TempDir(), "restic")
+	if err := os.WriteFile(src, []byte("pretend restic"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("REPRISE_RESTIC", "")
+	t.Setenv("PATH", filepath.Dir(src))
+	t.Setenv("XDG_CACHE_HOME", t.TempDir()) // so no cached copy is found
+	t.Setenv("LocalAppData", t.TempDir())
+	t.Setenv("HOME", t.TempDir())
+
+	usb := filepath.Join(t.TempDir(), "tools", "restic")
+	got, err := Find(usb)
+	if err != nil || got != usb {
+		t.Fatalf("Find = %q, %v; want %q", got, err, usb)
+	}
+	data, err := os.ReadFile(usb)
+	if err != nil || string(data) != "pretend restic" {
+		t.Errorf("copy = %q, %v", data, err)
+	}
+	if _, err := os.Stat(usb + ".part"); err == nil {
+		t.Error("temporary .part file left behind")
 	}
 }

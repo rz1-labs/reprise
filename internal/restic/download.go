@@ -35,16 +35,34 @@ var checksums = map[string]string{
 // preferred path (from the config file; "" for none), a copy reprise
 // downloaded before, a restic already installed on this computer, and
 // finally downloads the pinned Version from GitHub.
+//
+// If there's a preferred path but no restic there yet, Find copies the one
+// it found to that path. So with "restic: E:\tools\restic.exe" in the
+// config, the first capture puts restic on the USB drive by itself.
 func Find(preferred string) (string, error) {
 	if p := os.Getenv("REPRISE_RESTIC"); p != "" {
 		return p, nil
 	}
-	if preferred != "" {
-		if _, err := os.Stat(preferred); err == nil {
-			return preferred, nil
-		}
-		fmt.Printf("restic isn't at %s, the path in your config file, so reprise will look elsewhere.\n", preferred)
+	if preferred == "" {
+		return findOrDownload()
 	}
+	if _, err := os.Stat(preferred); err == nil {
+		return preferred, nil
+	}
+	found, err := findOrDownload()
+	if err != nil {
+		return "", err
+	}
+	if err := copyFile(found, preferred); err != nil {
+		fmt.Printf("Couldn't copy restic to %s, the path in your config file: %v\n", preferred, err)
+		return found, nil
+	}
+	fmt.Printf("Copied restic to %s, the path in your config file.\n", preferred)
+	return preferred, nil
+}
+
+// findOrDownload finds restic without a preferred path: see Find.
+func findOrDownload() (string, error) {
 	cached, err := cachedPath()
 	if err != nil {
 		return "", err
@@ -60,6 +78,35 @@ func Find(preferred string) (string, error) {
 		return "", fmt.Errorf("downloading restic: %w", err)
 	}
 	return cached, nil
+}
+
+// copyFile copies a program to dst, creating dst's folder if needed. It
+// writes to a temporary name first, so a half-copied file is never left
+// at dst if the drive is pulled out midway.
+func copyFile(src, dst string) error {
+	in, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+		return err
+	}
+	tmp := dst + ".part"
+	out, err := os.OpenFile(tmp, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o755)
+	if err != nil {
+		return err
+	}
+	if _, err := io.Copy(out, in); err != nil {
+		out.Close()
+		os.Remove(tmp)
+		return err
+	}
+	if err := out.Close(); err != nil {
+		os.Remove(tmp)
+		return err
+	}
+	return os.Rename(tmp, dst)
 }
 
 func cachedPath() (string, error) {
