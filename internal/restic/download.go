@@ -32,13 +32,13 @@ var checksums = map[string]string{
 
 // Find returns the path of a restic program to use, downloading one if needed.
 // It looks, in order, at: the REPRISE_RESTIC environment variable, the
-// preferred path (from the config file; "" for none), a copy reprise
-// downloaded before, a restic already installed on this computer, and
-// finally downloads the pinned Version from GitHub.
+// preferred path ("" for none), a copy reprise downloaded before, a restic
+// already installed on this computer, and finally downloads the pinned
+// Version from GitHub.
 //
 // If there's a preferred path but no restic there yet, Find copies the one
-// it found to that path. So with "restic: E:\tools\restic.exe" in the
-// config, the first capture puts restic on the USB drive by itself.
+// it found to that path when it can. reprise passes the folder it runs
+// from, so a USB drive with reprise.exe on it gets restic.exe as well.
 func Find(preferred string) (string, error) {
 	if p := os.Getenv("REPRISE_RESTIC"); p != "" {
 		return p, nil
@@ -54,10 +54,9 @@ func Find(preferred string) (string, error) {
 		return "", err
 	}
 	if err := copyFile(found, preferred); err != nil {
-		fmt.Printf("Couldn't copy restic to %s, the path in your config file: %v\n", preferred, err)
-		return found, nil
+		return found, nil // the copy is a bonus, so a read-only folder is fine
 	}
-	fmt.Printf("Copied restic to %s, the path in your config file.\n", preferred)
+	fmt.Printf("Copied restic to %s, next to reprise, for restoring without internet.\n", preferred)
 	return preferred, nil
 }
 

@@ -18,7 +18,7 @@ A snapshot holds:
 - **Personal files** in Desktop, Documents, Pictures, Music, Videos and Downloads
 
 Everything is encrypted with one passphrase, using [restic](https://restic.net).
-reprise downloads restic automatically the first time, and checks the download's fingerprint.
+reprise downloads restic automatically the first time, checks the download's fingerprint, and copies it next to the reprise program. So a USB drive with reprise on it can restore without internet.
 
 ## Build and run
 
@@ -56,7 +56,6 @@ reprise also looks for `reprise.config.yaml` next to the reprise program, which 
 snapshot_folders:          # used when you leave out --to or --from
   - E:\reprise
   - ~/OneDrive/reprise
-restic: E:\tools\restic.exe  # optional: a restic to use instead of downloading one
 extra_paths:
   - ~/Projects/notes
 skip_paths:

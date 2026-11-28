@@ -36,7 +36,6 @@ E:\tools\reprise.exe version
 The config file holds your own paths, so you don't have to type them into every command. It says:
 
 - where snapshots are saved and read from (`snapshot_folders`),
-- where to keep restic, the program reprise uses to store and read snapshots (`restic`). reprise puts it there itself during the first capture, so the restore works even before the fresh install is online,
 - which extra folders to save, like your projects in `C:\Users\Rizwan\Storage`, which is **not** saved by default (`extra_paths`). By default reprise saves Desktop, Documents, Pictures, Music, Videos and Downloads, plus known dotfiles and app configs.
 
 Create it:
@@ -52,7 +51,6 @@ Paste this, edit it to match your folders, and save:
 snapshot_folders:
   - E:\reprise
   - ~/OneDrive/reprise   # remove this line if you don't want a cloud copy
-restic: E:\tools\restic.exe
 extra_paths:
   - ~/Storage
 skip_paths:
@@ -94,7 +92,7 @@ E:\tools\reprise.exe capture
 It saves to every folder in `snapshot_folders`. To save somewhere else just this once, add `--to <folder>`.
 
 - The first time, it asks you to choose a passphrase and type it twice. **Write it down on paper now.**
-- The first time, it also downloads restic and copies it to `E:\tools\restic.exe`, the path in your config. You'll see `Copied restic to E:\tools\restic.exe`.
+- The first time, it also downloads restic, the program reprise stores snapshots with, and copies it next to `reprise.exe` on the USB drive. You'll see `Copied restic to E:\tools\restic.exe`. With restic on the drive, the restore works even before the fresh install is online.
 - It lists apps from winget, reads your settings, and then saves everything. Saving your personal folders can take a while the first time.
 - At the end it prints how many apps, settings, dotfiles and folders it saved, plus any warnings. Read the warnings.
 
@@ -213,7 +211,7 @@ Keep the USB drive with the snapshot for a few weeks, in case you notice somethi
 | `"C:Temp" isn't a full path` | You're in Git Bash. Use PowerShell, or put the path in quotes. |
 | `that passphrase doesn't open this snapshot folder` | Check the passphrase on your paper. Passphrases are case-sensitive. |
 | `found snapshots for ws-dev-win11; pass --machine ...` | Add `--machine ws-dev-win11` to the command. |
-| `Downloading restic ...` fails | You're offline and reprise can't find restic. Check `restic: E:\tools\restic.exe` is in your config and that the file is there. |
+| `Downloading restic ...` fails | You're offline and reprise can't find restic. Check `restic.exe` is next to `reprise.exe` in `E:\tools`. |
 | `none of the snapshot_folders ... has snapshots in it` | Plug in the USB drive, or add `--from <folder>`. |
 | `needs to know where the snapshots are` | reprise found no config. Check `reprise.config.yaml` is next to `reprise.exe`, or add `--from E:\reprise`. |
 | An app fails with error `0x80070424` or 1601-1603 | The Windows Installer service is broken. In an admin PowerShell, run `Set-Service msiserver -StartupType Manual` and `Start-Service msiserver`, then run the restore again. |

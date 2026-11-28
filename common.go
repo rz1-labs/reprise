@@ -64,13 +64,36 @@ func loadConfig() (config.Config, string, error) {
 	return cfg, home, err
 }
 
-// findRestic finds restic, using the path in the config file if there is one.
+// findRestic finds restic. It prefers a restic sitting next to the reprise
+// program, and puts one there if it can, so a USB drive with reprise on it
+// also carries restic, for a restore without internet.
 func findRestic() (string, error) {
-	cfg, _, err := loadConfig()
+	return restic.Find(besideReprise())
+}
+
+// besideReprise returns where restic would sit next to the reprise program,
+// or "" when reprise is running from a temporary folder, as it does with
+// "go run" and "go test", where a copy would just be thrown away.
+func besideReprise() string {
+	exe, err := os.Executable()
 	if err != nil {
-		return "", err
+		return ""
 	}
-	return restic.Find(cfg.Restic)
+	if exe, err = filepath.EvalSymlinks(exe); err != nil {
+		return ""
+	}
+	dir := filepath.Dir(exe)
+	if strings.Contains(dir, "go-build") {
+		return ""
+	}
+	if tmp, err := filepath.EvalSymlinks(os.TempDir()); err == nil && strings.HasPrefix(strings.ToLower(dir), strings.ToLower(tmp)) {
+		return ""
+	}
+	name := "restic"
+	if runtime.GOOS == "windows" {
+		name = "restic.exe"
+	}
+	return filepath.Join(dir, name)
 }
 
 // fromFolder works out which folder to read snapshots from. A --from

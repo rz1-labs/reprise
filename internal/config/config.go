@@ -1,5 +1,5 @@
 // Package config reads the optional reprise.config.yaml file, where you
-// tell reprise where your snapshots live, where restic is, and about
+// tell reprise where your snapshots live, and about
 // extra things to save or things to skip.
 package config
 
@@ -24,8 +24,6 @@ type Config struct {
 	// SnapshotFolders is where snapshots go when you leave out --to, and
 	// where reprise looks for them when you leave out --from.
 	SnapshotFolders []string `yaml:"snapshot_folders"`
-	// Restic is the restic program to use, for example one on a USB drive.
-	Restic string `yaml:"restic"`
 
 	ExtraPaths []string            `yaml:"extra_paths"`
 	SkipPaths  []string            `yaml:"skip_paths"`
@@ -69,9 +67,6 @@ func Load(home string) (Config, error) {
 	}
 	for i, f := range c.SnapshotFolders {
 		c.SnapshotFolders[i] = Expand(home, f)
-	}
-	if c.Restic != "" {
-		c.Restic = Expand(home, c.Restic)
 	}
 	return c, nil
 }

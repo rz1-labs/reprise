@@ -72,7 +72,7 @@ func TestLoadBesideExecutable(t *testing.T) {
 	executable = func() (string, error) { return filepath.Join(usb, "reprise.exe"), nil }
 	defer func() { executable = old }()
 
-	os.WriteFile(filepath.Join(usb, "reprise.config.yaml"), []byte("snapshot_folders:\n  - ~/snaps\nrestic: ~/tools/restic.exe\n"), 0o644)
+	os.WriteFile(filepath.Join(usb, "reprise.config.yaml"), []byte("snapshot_folders:\n  - ~/snaps\n"), 0o644)
 	c, err := Load(home)
 	if err != nil {
 		t.Fatal(err)
@@ -83,14 +83,11 @@ func TestLoadBesideExecutable(t *testing.T) {
 	if len(c.SnapshotFolders) != 1 || c.SnapshotFolders[0] != filepath.Join(home, "snaps") {
 		t.Errorf("SnapshotFolders = %q", c.SnapshotFolders)
 	}
-	if c.Restic != filepath.Join(home, "tools", "restic.exe") {
-		t.Errorf("Restic = %q", c.Restic)
-	}
 
 	// The home folder's config wins when both exist.
 	os.MkdirAll(filepath.Join(home, ".reprise"), 0o755)
-	os.WriteFile(filepath.Join(home, File), []byte("restic: /from/home\n"), 0o644)
-	if c, _ := Load(home); c.Restic != "/from/home" {
-		t.Errorf("home config should win, got Restic = %q", c.Restic)
+	os.WriteFile(filepath.Join(home, File), []byte("snapshot_folders:\n  - /from/home\n"), 0o644)
+	if c, _ := Load(home); len(c.SnapshotFolders) != 1 || c.SnapshotFolders[0] != "/from/home" {
+		t.Errorf("home config should win, got %q", c.SnapshotFolders)
 	}
 }

@@ -97,6 +97,7 @@ reprise uses restic's encryption for this, so no file is ever stored in plain te
 - If you lose the passphrase, the snapshot cannot be opened. reprise says this clearly on first run.
 - The passphrase is never saved to disk by reprise. It can be typed in, or read from the `REPRISE_PASSWORD` environment variable.
 - reprise uses a restic already on your computer if there is one. Otherwise it downloads a pinned restic version from GitHub the first time, checks it against the SHA-256 fingerprint built into reprise, and keeps it in your user cache folder. So a fresh install still only needs the reprise program itself.
+- reprise first looks for restic next to the reprise program, and copies restic there when it's missing and the folder is writable. A USB drive with reprise on it therefore also carries restic, for a restore without internet. `REPRISE_RESTIC` overrides all of this.
 
 ## 4. What a snapshot contains
 
@@ -195,13 +196,11 @@ An optional file where you set your own paths and tell reprise what to add or sk
 Paths can start with `~` or use variables like `%USERPROFILE%` or `$HOME`.
 
 - `snapshot_folders`: used when `--to` or `--from` is left out. `capture` saves to all of them, skipping a drive letter that isn't connected. The other commands use the first that has snapshots in it.
-- `restic`: where to keep restic, for example on a USB drive. `REPRISE_RESTIC` still wins over it. If restic isn't there yet, reprise finds or downloads it as usual and copies it there, so the drive has it for a later offline restore.
 
 ```yaml
 snapshot_folders:
   - E:\reprise
   - ~/OneDrive/reprise
-restic: E:\tools\restic.exe
 extra_paths:
   - ~/Projects/notes
 skip_paths:

@@ -98,7 +98,7 @@ func runCapture(args []string) error {
 	if err != nil {
 		return err
 	}
-	bin, err := restic.Find(cfg.Restic)
+	bin, err := findRestic()
 	if err != nil {
 		return err
 	}
