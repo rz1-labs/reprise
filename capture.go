@@ -69,7 +69,7 @@ func runCapture(args []string) error {
 		}
 	}
 	if len(to) == 0 {
-		return errors.New(`capture needs a folder to save to. Add --to, for example: reprise capture --to E:\reprise, or set snapshot_folders in your config file`)
+		return errors.New(`capture needs a folder to save to. Set snapshot_folders in ~/.reprise/reprise.config.yaml, or add --to <folder>`)
 	}
 	for i, folder := range to {
 		abs, err := absFolder(folder)

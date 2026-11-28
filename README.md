@@ -4,9 +4,11 @@ reprise saves your computer's setup and brings it back on a fresh install of the
 It works on Windows, macOS and Linux.
 
 ```text
-reprise capture --to E:\reprise          # on your current machine
-reprise restore --from E:\reprise        # on the fresh install
+reprise capture        # on your current machine
+reprise restore        # on the fresh install
 ```
+
+Both use the snapshot folders in your [config file](#config-file), like a USB drive and a OneDrive folder.
 
 A snapshot holds:
 
@@ -24,22 +26,24 @@ You need [Go](https://go.dev/dl/) 1.22 or newer.
 
 ```text
 go build -o reprise.exe .      # on macOS or Linux: go build -o reprise .
-./reprise.exe capture --to test-snapshots
+./reprise.exe capture
 ```
 
-Or run without building: `go run . capture --to test-snapshots`.
+Or run without building: `go run . capture`.
+Before the first run, set `snapshot_folders` in your [config file](#config-file).
 
 ## Commands
 
 | Command | What it does |
 | --- | --- |
-| `reprise capture [--to <folder>] [--to <folder>] [--machine <name>]` | Save a snapshot. Give `--to` twice to save to a USB drive and a cloud folder at once. Without `--to`, uses `snapshot_folders` from the config file. |
-| `reprise restore --from <folder> [--machine <name>] [--snapshot <id or date>] [--dry-run]` | Rebuild a snapshot on this machine. `--dry-run` shows what would change first. |
-| `reprise list --from <folder>` | Show the machines and snapshots in a folder. |
-| `reprise show --from <folder> [--snapshot <id or date>]` | Show what a snapshot contains. |
-| `reprise prune --from <folder> --keep-last <n>` | Delete all but the newest n snapshots. |
+| `reprise capture [--machine <name>]` | Save a snapshot to every folder in `snapshot_folders`. |
+| `reprise restore [--machine <name>] [--snapshot <id or date>] [--dry-run]` | Rebuild a snapshot on this machine. `--dry-run` shows what would change first. |
+| `reprise list` | Show the machines and snapshots stored. |
+| `reprise show [--snapshot <id or date>]` | Show what a snapshot contains. |
+| `reprise prune --keep-last <n>` | Delete all but the newest n snapshots. |
 
-Without `--from`, `restore`, `list`, `show` and `prune` use the first of the config file's `snapshot_folders` that has snapshots in it.
+`restore`, `list`, `show` and `prune` read from the first of the config file's `snapshot_folders` that has snapshots in it.
+To use another folder just this once, add `--to <folder>` to `capture` (give it twice for two folders), or `--from <folder>` to the others.
 `capture` and `restore` also take `--skip-apps`, `--skip-settings`, `--skip-dotfiles` and `--skip-personal`.
 Set `REPRISE_PASSWORD` to give the passphrase without being asked, for example in a script.
 

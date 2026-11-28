@@ -19,15 +19,19 @@ var version = "dev"
 const usage = `reprise saves your setup and brings it back on a fresh install.
 
 Usage:
-  reprise capture --to <folder> [--to <folder>] [--machine <name>]
+  reprise capture [--machine <name>]
         Save this machine's apps, settings, dotfiles and personal files.
-  reprise restore --from <folder> [--machine <name>] [--snapshot <id or date>] [--dry-run]
+  reprise restore [--machine <name>] [--snapshot <id or date>] [--dry-run]
         Rebuild a saved setup on this machine.
-  reprise list --from <folder>       Show the machines and snapshots stored there.
-  reprise show --from <folder>       Show what one snapshot contains.
-  reprise prune --from <folder> --keep-last <n>
-        Delete all but the newest n snapshots.
+  reprise list                       Show the machines and snapshots stored.
+  reprise show                       Show what one snapshot contains.
+  reprise prune --keep-last <n>      Delete all but the newest n snapshots.
   reprise version                    Show the reprise version.
+
+Snapshot folders come from snapshot_folders in your config file,
+~/.reprise/reprise.config.yaml or reprise.config.yaml next to reprise.
+To use another folder just this once, add --to <folder> to capture,
+or --from <folder> to the other commands.
 
 Run "reprise <command> -h" for all of a command's options.
 Set REPRISE_PASSWORD to give the passphrase without being asked.

@@ -6,9 +6,11 @@ It covers the MVP only: Windows, macOS and Linux, restoring onto a fresh install
 ## 1. The two commands
 
 ```text
-reprise capture --to <folder> [--to <folder> ...] [--machine <name>]
-reprise restore --from <folder> [--machine <name>] [--snapshot <id or date>] [--dry-run]
+reprise capture [--machine <name>]
+reprise restore [--machine <name>] [--snapshot <id or date>] [--dry-run]
 ```
+
+Both use the snapshot folders set in the config file (section 6). `--to <folder>` on `capture`, or `--from <folder>` on the other commands, uses another folder just this once.
 
 - `capture` looks at this machine and saves a snapshot into one or more folders.
 - `restore` reads a snapshot and rebuilds the setup on this machine.
@@ -19,9 +21,9 @@ reprise restore --from <folder> [--machine <name>] [--snapshot <id or date>] [--
 A few helper commands make life easier, but are not required for the MVP:
 
 ```text
-reprise list --from <folder>      # show the snapshots stored there
-reprise show --from <folder>      # show what one snapshot contains
-reprise prune --from <folder> --keep-last <n>   # delete all but the newest n snapshots
+reprise list                      # show the snapshots stored
+reprise show                      # show what one snapshot contains
+reprise prune --keep-last <n>     # delete all but the newest n snapshots
 ```
 
 ## 2. Where snapshots live
@@ -30,8 +32,13 @@ Snapshots can go to a **USB drive**, a **cloud folder**, or **both** at once.
 
 - A cloud folder is any folder your cloud app already syncs, such as Google Drive, OneDrive, Dropbox or iCloud Drive.
   reprise just writes files there and lets the cloud app upload them. It never talks to cloud services directly in the MVP.
-- Passing `--to` twice writes the same snapshot to both places, for example:
-  `reprise capture --to E:\reprise --to "G:\My Drive\reprise"`
+- Listing two folders in `snapshot_folders` writes the same snapshot to both places, for example:
+
+  ```yaml
+  snapshot_folders:
+    - E:\reprise
+    - G:\My Drive\reprise
+  ```
 
 Inside each folder, reprise keeps one area per machine:
 
@@ -47,10 +54,10 @@ Inside each folder, reprise keeps one area per machine:
 1. **On your current laptop, you capture:**
 
    ```text
-   reprise capture --to E:\reprise
+   reprise capture
    ```
 
-   No `--machine` was given, so reprise uses the computer's name, say `rizwan-laptop`.
+   Your config's `snapshot_folders` is `E:\reprise`. No `--machine` was given, so reprise uses the computer's name, say `rizwan-laptop`.
    The snapshot goes into `E:\reprise\machines\rizwan-laptop\`.
 
 2. **You wipe the laptop and reinstall Windows.** The fresh install gets a random name like `DESKTOP-7F3K2LQ`.
@@ -58,7 +65,7 @@ Inside each folder, reprise keeps one area per machine:
 3. **On the fresh install, you restore:**
 
    ```text
-   reprise restore --from E:\reprise
+   reprise restore
    ```
 
    reprise finds no snapshots for `DESKTOP-7F3K2LQ`, so it looks at what's in the folder:
@@ -68,7 +75,7 @@ Inside each folder, reprise keeps one area per machine:
    To skip the question, name the machine yourself:
 
    ```text
-   reprise restore --from E:\reprise --machine rizwan-laptop
+   reprise restore --machine rizwan-laptop
    ```
 
 You can also choose a friendlier name when capturing, like `--machine work-laptop`, so it's easy to recognise later.

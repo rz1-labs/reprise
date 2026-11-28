@@ -86,7 +86,7 @@ func fromFolder(command, given string) (string, error) {
 		return "", err
 	}
 	if len(cfg.SnapshotFolders) == 0 {
-		return "", fmt.Errorf(`%s needs to know where the snapshots are. Add --from, for example: reprise %s --from E:\reprise, or set snapshot_folders in your config file`, command, command)
+		return "", fmt.Errorf(`%s needs to know where the snapshots are. Set snapshot_folders in ~/.reprise/reprise.config.yaml (or in reprise.config.yaml next to reprise), or add --from <folder>`, command)
 	}
 	for _, folder := range cfg.SnapshotFolders {
 		abs, err := absFolder(folder)
