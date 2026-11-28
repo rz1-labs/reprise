@@ -55,6 +55,10 @@ skip_apps:
   - winget: Some.App
 ```
 
+## Guides
+
+- [Reinstall Windows and get your setup back](docs/guides/windows-fresh-install.md)
+
 ## Tests
 
 ```text
