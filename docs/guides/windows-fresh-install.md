@@ -205,4 +205,5 @@ Keep the USB drive with the snapshot for a few weeks, in case you notice somethi
 | `Downloading restic ...` fails | You're offline. Set `$env:REPRISE_RESTIC = "E:\tools\restic.exe"` first. |
 | An app fails with error `0x80070424` or 1601-1603 | The Windows Installer service is broken. In an admin PowerShell, run `Set-Service msiserver -StartupType Manual` and `Start-Service msiserver`, then run the restore again. |
 | An app keeps failing | Install it by hand from its website, then run the restore again to finish the rest. |
-| A setting didn't change | Sign out and back in. Some settings only apply at sign-in. |
+| A setting didn't change | reprise tells Windows to reload its settings, but File Explorer windows that were already open, and some apps, only pick up a change when they restart. Close and reopen them, or sign out and back in. |
+| Dark mode looks wrong after a restore | Read the "Settings" lines at the end of the restore, like `Colour mode for apps: light -> dark`. They show the mode reprise set, taken from your snapshot. If it's the mode you didn't want, change it in **Settings > Personalisation > Colours**, run a new capture, and it'll be right next time. |

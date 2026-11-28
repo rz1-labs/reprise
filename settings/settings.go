@@ -28,6 +28,9 @@ type Setting struct {
 	Registry    *Registry  `yaml:"registry,omitempty"`
 	Defaults    *Defaults  `yaml:"defaults,omitempty"`
 	GSettings   *GSettings `yaml:"gsettings,omitempty"`
+	// Values gives a readable name to each raw value, like "0" -> "dark",
+	// so people see "dark" instead of a registry number. Optional.
+	Values map[string]string `yaml:"values,omitempty"`
 }
 
 // Registry is where Windows keeps a setting.
@@ -104,6 +107,9 @@ type Store struct {
 	R run.Runner
 	// restarts collects apps to restart once all settings are written.
 	restarts []string
+	// registryChanged is set once a Windows registry setting is written,
+	// so Finish knows to tell Windows to reload its settings.
+	registryChanged bool
 }
 
 // Read returns a setting's current value. nil means it isn't set.
@@ -159,8 +165,19 @@ func Same(st Setting, a, b *string) bool {
 	return strings.TrimSpace(*a) == strings.TrimSpace(*b)
 }
 
-// Finish restarts any apps that need it for changes to show, like the Dock.
+// Finish makes written settings take effect: it restarts apps that need
+// it, like the Dock on macOS, and on Windows tells Explorer and open apps
+// that settings changed, so they redraw without a sign-out.
 func (s *Store) Finish() {
+	if s.registryChanged {
+		s.registryChanged = false
+		// Windows only reads most registry settings when it starts, unless
+		// a program announces a change. "ImmersiveColorSet" is the message
+		// the Settings app sends after a light/dark mode switch.
+		for _, area := range []string{"ImmersiveColorSet", "WindowsThemeElement", "TraySettings", ""} {
+			broadcast(area)
+		}
+	}
 	seen := map[string]bool{}
 	for _, app := range s.restarts {
 		if !seen[app] {
@@ -169,4 +186,23 @@ func (s *Store) Finish() {
 		}
 	}
 	s.restarts = nil
+}
+
+// broadcast announces a settings change to every window. It is a variable
+// so tests can check it was called; see notify_windows.go.
+var broadcast = broadcastSettingChange
+
+// Show returns a readable form of a value: its name from Values if it
+// has one, the raw value otherwise, or "(not set)" for nil.
+func Show(st Setting, v *string) string {
+	if v == nil {
+		return "(not set)"
+	}
+	for raw, name := range st.Values {
+		raw := raw
+		if Same(st, &raw, v) {
+			return name
+		}
+	}
+	return strings.TrimSpace(*v)
 }

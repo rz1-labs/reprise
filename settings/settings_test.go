@@ -138,3 +138,48 @@ func TestGSettings(t *testing.T) {
 		t.Fatalf("Write: %v", err)
 	}
 }
+
+func TestRegistryWriteTellsWindows(t *testing.T) {
+	var areas []string
+	old := broadcast
+	broadcast = func(area string) { areas = append(areas, area) }
+	defer func() { broadcast = old }()
+
+	st := Setting{Registry: &Registry{Key: `HKCU\X`, Value: "Y", Type: "REG_DWORD"}}
+	fake := &run.Fake{Results: map[string]run.Result{`reg add HKCU\X /v Y /t REG_DWORD /d 0 /f`: {}}}
+	s := &Store{R: fake}
+	s.Finish()
+	if len(areas) != 0 {
+		t.Fatalf("nothing was written, but Finish still broadcast %q", areas)
+	}
+	zero := "0x0"
+	if err := s.Write(st, &zero); err != nil {
+		t.Fatalf("Write: %v", err)
+	}
+	s.Finish()
+	if len(areas) == 0 || areas[0] != "ImmersiveColorSet" {
+		t.Errorf("broadcast %q, want ImmersiveColorSet first", areas)
+	}
+}
+
+func TestShowUsesReadableNames(t *testing.T) {
+	list, err := Known("windows")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var dark Setting
+	for _, st := range list {
+		if st.Name == "apps_dark_mode" {
+			dark = st
+		}
+	}
+	zero, one, odd := "0x0", "1", "7"
+	for _, c := range []struct {
+		v    *string
+		want string
+	}{{&zero, "dark"}, {&one, "light"}, {&odd, "7"}, {nil, "(not set)"}} {
+		if got := Show(dark, c.v); got != c.want {
+			t.Errorf("Show(%v) = %q, want %q", c.v, got, c.want)
+		}
+	}
+}

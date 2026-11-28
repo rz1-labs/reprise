@@ -3,46 +3,56 @@
 # Only per-user settings (HKCU) are listed, so restoring never needs admin
 # rights and never touches machine-wide or hardware settings.
 #
+# Windows stores many settings the opposite way round to how Settings
+# words them (AppsUseLightTheme is 0 for dark mode), so "values" names each
+# number for people reading reprise's output.
+#
 # To add a setting: copy an entry, give it a unique name, and test it with
 # "reprise capture" then "reprise restore --dry-run".
 
 - name: apps_dark_mode
-  description: Use dark mode for apps
+  description: Colour mode for apps
+  values: {"0": dark, "1": light}
   registry:
     key: HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize
     value: AppsUseLightTheme
     type: REG_DWORD
 
 - name: system_dark_mode
-  description: Use dark mode for Windows itself (taskbar, Start)
+  description: Colour mode for Windows (taskbar, Start)
+  values: {"0": dark, "1": light}
   registry:
     key: HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize
     value: SystemUsesLightTheme
     type: REG_DWORD
 
 - name: accent_color_on_taskbar
-  description: Show the accent colour on Start and the taskbar
+  description: Accent colour on Start and the taskbar
+  values: {"0": "off", "1": "on"}
   registry:
     key: HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize
     value: ColorPrevalence
     type: REG_DWORD
 
 - name: taskbar_alignment
-  description: Taskbar icons on the left (0) or centred (1)
+  description: Taskbar icon position
+  values: {"0": left, "1": centred}
   registry:
     key: HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced
     value: TaskbarAl
     type: REG_DWORD
 
 - name: show_file_extensions
-  description: Show file extensions like .txt in File Explorer
+  description: File extensions like .txt in File Explorer
+  values: {"0": shown, "1": hidden}
   registry:
     key: HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced
     value: HideFileExt
     type: REG_DWORD
 
 - name: show_hidden_files
-  description: Show hidden files in File Explorer
+  description: Hidden files in File Explorer
+  values: {"1": shown, "2": hidden}
   registry:
     key: HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced
     value: Hidden
@@ -57,6 +67,7 @@
 
 - name: mouse_acceleration
   description: Enhance pointer precision
+  values: {"0": "off", "1": "on"}
   registry:
     key: HKCU\Control Panel\Mouse
     value: MouseSpeed

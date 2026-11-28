@@ -239,7 +239,7 @@ func applySettings(m manifest.Manifest, sum *summary) {
 			continue
 		}
 		sum.settingsChanged++
-		fmt.Printf("  %s\n", st.Description)
+		fmt.Printf("  %s: %s -> %s\n", st.Description, settings.Show(st, current), settings.Show(st, saved.Value))
 	}
 	store.Finish()
 	if sum.settingsChanged == 0 {
@@ -315,7 +315,7 @@ func planRestore(repo restic.Repo, snap restic.Snapshot, m manifest.Manifest, ho
 						continue
 					}
 					changes++
-					fmt.Printf("  %s: %s -> %s\n", st.Description, show(current), show(saved.Value))
+					fmt.Printf("  %s: %s -> %s\n", st.Description, settings.Show(st, current), settings.Show(st, saved.Value))
 				}
 			}
 		}
@@ -331,13 +331,6 @@ func planRestore(repo restic.Repo, snap restic.Snapshot, m manifest.Manifest, ho
 		}
 	}
 	return nil
-}
-
-func show(v *string) string {
-	if v == nil {
-		return "(not set)"
-	}
-	return *v
 }
 
 func printSummary(m manifest.Manifest, sum summary, skip skips) {

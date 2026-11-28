@@ -36,6 +36,7 @@ func parseRegQuery(out, name string) (*string, error) {
 }
 
 func (s *Store) writeRegistry(r Registry, value *string) error {
+	s.registryChanged = true
 	if value == nil {
 		_, stderr, err := s.R.Output("reg", "delete", r.Key, "/v", r.Value, "/f")
 		if err != nil && !strings.Contains(strings.ToLower(string(stderr)), "unable to find") {
