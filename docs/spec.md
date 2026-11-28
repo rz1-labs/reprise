@@ -180,9 +180,21 @@ personal_files:
 
 ## 6. User config (`reprise.config.yaml`)
 
-An optional file at `~/.reprise/reprise.config.yaml` where you tell reprise what to add or skip. It's saved inside every snapshot, so it comes back on restore too:
+An optional file where you set your own paths and tell reprise what to add or skip. reprise reads the first of these it finds:
+
+1. `~/.reprise/reprise.config.yaml`. This one is saved inside every snapshot, so it comes back on restore too.
+2. `reprise.config.yaml` next to the reprise program, for example on a USB drive. On a fresh install the home folder has no config yet, so this is the one used.
+
+Paths can start with `~` or use variables like `%USERPROFILE%` or `$HOME`.
+
+- `snapshot_folders`: used when `--to` or `--from` is left out. `capture` saves to all of them, skipping a drive letter that isn't connected. The other commands use the first that has snapshots in it.
+- `restic`: a restic program to use. `REPRISE_RESTIC` still wins over it. If the file isn't there, reprise says so and finds restic as usual.
 
 ```yaml
+snapshot_folders:
+  - E:\reprise
+  - ~/OneDrive/reprise
+restic: E:\tools\restic.exe
 extra_paths:
   - ~/Projects/notes
 skip_paths:

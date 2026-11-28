@@ -11,7 +11,7 @@ import (
 // available and it can't be downloaded (for example, with no internet).
 func findForTest(t *testing.T) string {
 	t.Helper()
-	bin, err := Find()
+	bin, err := Find("")
 	if err != nil {
 		t.Skipf("restic not available: %v", err)
 	}

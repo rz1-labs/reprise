@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/rz1-labs/reprise/internal/config"
 	"github.com/rz1-labs/reprise/internal/manifest"
 	"github.com/rz1-labs/reprise/internal/prompt"
 	"github.com/rz1-labs/reprise/internal/restic"
@@ -50,6 +51,54 @@ func absFolder(folder string) (string, error) {
 		return "", fmt.Errorf("%q isn't a full path. If you're using Git Bash, put the path in quotes or use forward slashes, like \"C:/Temp/reprise\"", folder)
 	}
 	return filepath.Abs(folder)
+}
+
+// loadConfig reads reprise.config.yaml (see the config package for where
+// it's looked for) and returns it with your home folder.
+func loadConfig() (config.Config, string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return config.Config{}, "", err
+	}
+	cfg, err := config.Load(home)
+	return cfg, home, err
+}
+
+// findRestic finds restic, using the path in the config file if there is one.
+func findRestic() (string, error) {
+	cfg, _, err := loadConfig()
+	if err != nil {
+		return "", err
+	}
+	return restic.Find(cfg.Restic)
+}
+
+// fromFolder works out which folder to read snapshots from. A --from
+// folder wins. Otherwise it's the first of the config file's
+// snapshot_folders that has snapshots in it, so if your USB drive isn't
+// plugged in, reprise falls back to the next folder, like a OneDrive copy.
+func fromFolder(command, given string) (string, error) {
+	if given != "" {
+		return absFolder(given)
+	}
+	cfg, _, err := loadConfig()
+	if err != nil {
+		return "", err
+	}
+	if len(cfg.SnapshotFolders) == 0 {
+		return "", fmt.Errorf(`%s needs to know where the snapshots are. Add --from, for example: reprise %s --from E:\reprise, or set snapshot_folders in your config file`, command, command)
+	}
+	for _, folder := range cfg.SnapshotFolders {
+		abs, err := absFolder(folder)
+		if err != nil {
+			return "", fmt.Errorf("snapshot_folders in %s: %w", cfg.Path, err)
+		}
+		if names, err := machines(abs); err == nil && len(names) > 0 {
+			fmt.Printf("Using snapshots in %s\n", abs)
+			return abs, nil
+		}
+	}
+	return "", fmt.Errorf("none of the snapshot_folders in %s has snapshots in it: %s. Is the drive plugged in?", cfg.Path, strings.Join(cfg.SnapshotFolders, ", "))
 }
 
 func machineDir(folder, machine string) string { return filepath.Join(folder, "machines", machine) }
@@ -203,7 +252,7 @@ func openRepo(folder, machine string) (restic.Repo, error) {
 	if err != nil {
 		return restic.Repo{}, err
 	}
-	bin, err := restic.Find()
+	bin, err := findRestic()
 	if err != nil {
 		return restic.Repo{}, err
 	}

@@ -1,0 +1,33 @@
+# Example reprise config file. Copy it to one of these places:
+#
+#   ~/.reprise/reprise.config.yaml   (C:\Users\<you>\.reprise\ on Windows)
+#   next to reprise.exe, as reprise.config.yaml, for example E:\tools\
+#
+# reprise uses the first one it finds, in that order. Every line is
+# optional. Paths can start with ~ (your home folder) or use variables
+# like %USERPROFILE% or $HOME.
+
+# Where snapshots go when you run "reprise capture" without --to, and
+# where restore, list, show and prune look when you leave out --from.
+# capture saves to every folder here, skipping a drive that isn't plugged
+# in. The other commands use the first folder that has snapshots in it.
+snapshot_folders:
+  - E:\reprise
+  - ~/OneDrive/reprise
+
+# The restic program to use. Point it at a copy on your USB drive so a
+# restore works before the fresh install is online. Leave it out and
+# reprise finds or downloads restic itself.
+restic: E:\tools\restic.exe
+
+# Extra folders or files in your home folder to save.
+extra_paths:
+  - ~/Storage
+
+# Folders or files to leave out.
+skip_paths:
+  - ~/Downloads
+
+# Apps not to reinstall, by source and ID, as "reprise show" lists them.
+skip_apps:
+  - winget: Some.App

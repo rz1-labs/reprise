@@ -22,7 +22,7 @@ func TestMain(m *testing.M) {
 	// Find (or download) restic once, before tests change the home folder,
 	// so it isn't downloaded again into every pretend home.
 	if os.Getenv("REPRISE_RESTIC") == "" {
-		bin, err := restic.Find()
+		bin, err := restic.Find("")
 		if err != nil {
 			fmt.Println("skipping end-to-end tests: restic isn't available:", err)
 			os.Exit(0)
@@ -249,5 +249,34 @@ func TestPickSnapshot(t *testing.T) {
 	}
 	if _, err := pickSnapshot(nil, ""); err == nil {
 		t.Error("expected an error with no snapshots")
+	}
+}
+
+// TestSnapshotFoldersFromConfig checks that with snapshot_folders in the
+// config file, capture, list and restore work without --to and --from,
+// and that restore skips a listed folder that has no snapshots in it.
+func TestSnapshotFoldersFromConfig(t *testing.T) {
+	t.Setenv("REPRISE_PASSWORD", "config-folders-pass")
+	usb := t.TempDir()
+	missing := filepath.Join(t.TempDir(), "not-plugged-in")
+	cfg := fmt.Sprintf("snapshot_folders:\n  - %q\n  - %q\n", missing, usb)
+
+	old := setHome(t)
+	writeFile(t, filepath.Join(old, "Documents", "a.txt"), "from config")
+	writeFile(t, filepath.Join(old, ".reprise", "reprise.config.yaml"), cfg)
+	mustRun(t, "capture", "--machine", "pc", "--skip-apps", "--skip-settings")
+
+	fresh := setHome(t)
+	writeFile(t, filepath.Join(fresh, ".reprise", "reprise.config.yaml"), fmt.Sprintf("snapshot_folders:\n  - %q\n", usb))
+	mustRun(t, "list")
+	mustRun(t, "restore", "--machine", "pc", "--skip-apps", "--skip-settings")
+	if got := readFile(t, filepath.Join(fresh, "Documents", "a.txt")); got != "from config" {
+		t.Errorf("a.txt = %q", got)
+	}
+
+	// With no config and no --from, restore says what to do instead.
+	setHome(t)
+	if code := runMain([]string{"restore"}); code == 0 {
+		t.Error("restore with nowhere to look should fail")
 	}
 }

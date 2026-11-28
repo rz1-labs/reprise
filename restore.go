@@ -29,7 +29,7 @@ type summary struct {
 func runRestore(args []string) error {
 	flags := flag.NewFlagSet("restore", flag.ContinueOnError)
 	var skip skips
-	from := flags.String("from", "", "folder the snapshots are in")
+	from := flags.String("from", "", "folder the snapshots are in (default: snapshot_folders in your config)")
 	machine := flags.String("machine", "", "whose snapshots to use (default: asks if it isn't clear)")
 	snapshot := flags.String("snapshot", "", "an older snapshot to use, by ID or date like 2026-11-01 (default: the newest)")
 	dryRun := flags.Bool("dry-run", false, "show what would change, and change nothing")
@@ -38,11 +38,8 @@ func runRestore(args []string) error {
 	if err := parseFlags(flags, args); err != nil {
 		return err
 	}
-	if *from == "" {
-		return errors.New(`restore needs to know where the snapshots are, for example: reprise restore --from E:\reprise`)
-	}
 	var err error
-	if *from, err = absFolder(*from); err != nil {
+	if *from, err = fromFolder("restore", *from); err != nil {
 		return err
 	}
 

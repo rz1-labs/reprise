@@ -24,19 +24,22 @@ The fresh install won't have Go, so take a ready-built `reprise.exe` with you.
 ```powershell
 cd C:\Users\Rizwan\Storage\Projects\rz1-labs\apps\reprise
 go test ./...
-go build -o reprise.exe .
 New-Item -ItemType Directory -Force E:\tools | Out-Null
-Copy-Item reprise.exe E:\tools\
+go build -o E:\tools\reprise.exe .
 E:\tools\reprise.exe version
 ```
 
-The last line should print `reprise dev`.
+`go build -o` saves the program wherever you point it, so it goes straight onto the USB drive. The last line should print `reprise dev`.
 
-### 2. Tell reprise about folders it doesn't save by default
+### 2. Write your config file
 
-By default reprise saves Desktop, Documents, Pictures, Music, Videos and Downloads, plus known dotfiles and app configs. Anything else in your home folder needs adding.
+The config file holds your own paths, so you don't have to type them into every command. It says:
 
-For example, your projects live in `C:\Users\Rizwan\Storage`, which is **not** saved by default. Create the config file:
+- where snapshots are saved and read from (`snapshot_folders`),
+- where restic is (`restic`, set up in step 6),
+- which extra folders to save, like your projects in `C:\Users\Rizwan\Storage`, which is **not** saved by default (`extra_paths`). By default reprise saves Desktop, Documents, Pictures, Music, Videos and Downloads, plus known dotfiles and app configs.
+
+Create it:
 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\.reprise" | Out-Null
@@ -46,12 +49,23 @@ notepad "$HOME\.reprise\reprise.config.yaml"
 Paste this, edit it to match your folders, and save:
 
 ```yaml
+snapshot_folders:
+  - E:\reprise
+  - ~/OneDrive/reprise   # remove this line if you don't want a cloud copy
+restic: E:\tools\restic.exe
 extra_paths:
   - ~/Storage
 skip_paths:
-  - ~/Downloads        # remove this line if you want Downloads saved too
-skip_apps: []
+  - ~/Downloads          # remove this line if you want Downloads saved too
 ```
+
+Then copy it next to `reprise.exe` on the USB drive:
+
+```powershell
+Copy-Item "$HOME\.reprise\reprise.config.yaml" E:\tools\
+```
+
+reprise looks for the config in your home folder first, then next to `reprise.exe`. On the fresh install your home folder has no config yet, so the copy on the USB drive is the one it uses. Every option is explained in [docs/reprise.config.example.yaml](../reprise.config.example.yaml). If you change the config later, copy it to the USB drive again.
 
 Things reprise can't save, so you need to handle them yourself:
 
@@ -74,10 +88,10 @@ It should print `Stopped` or `Running`, not an error. If it shows an error, fix 
 ### 4. Capture
 
 ```powershell
-E:\tools\reprise.exe capture --to E:\reprise --to "$HOME\OneDrive\reprise"
+E:\tools\reprise.exe capture
 ```
 
-Leave out the second `--to` if you don't want a cloud copy.
+It saves to every folder in `snapshot_folders`. To save somewhere else just this once, add `--to <folder>`.
 
 - The first time, it asks you to choose a passphrase and type it twice. **Write it down on paper now.**
 - It lists apps from winget, reads your settings, and then saves everything. Saving your personal folders can take a while the first time.
@@ -86,8 +100,8 @@ Leave out the second `--to` if you don't want a cloud copy.
 ### 5. Check the snapshot
 
 ```powershell
-E:\tools\reprise.exe list --from E:\reprise
-E:\tools\reprise.exe show --from E:\reprise > E:\reprise-snapshot.txt
+E:\tools\reprise.exe list
+E:\tools\reprise.exe show > E:\reprise-snapshot.txt
 notepad E:\reprise-snapshot.txt
 ```
 
@@ -99,7 +113,7 @@ In that file, check:
 
 ### 6. Copy restic to the USB drive
 
-reprise uses a program called restic to read the snapshot. It downloaded it in step 4. Copying it to the USB drive means the restore works even before the fresh install is online.
+reprise uses a program called restic to read the snapshot. It downloaded it in step 4. Copying it to `E:\tools\restic.exe`, the path in your config, means the restore works even before the fresh install is online.
 
 ```powershell
 Copy-Item "$env:LOCALAPPDATA\reprise\restic-0.20.0\restic.exe" E:\tools\
@@ -113,17 +127,16 @@ Rehearse in a second Windows user account, so your own account isn't touched.
 
 1. Open **Settings > Accounts > Other users > Add account**, and add a local account called `reprise-test`.
 2. Sign out, then sign in as `reprise-test`.
-3. Open PowerShell and run a dry run. It only shows what would happen:
+3. Open PowerShell and run a dry run. It only shows what would happen. This account has no config yet, so reprise uses the one next to `reprise.exe`, just like on the fresh install:
 
    ```powershell
-   $env:REPRISE_RESTIC = "E:\tools\restic.exe"
-   E:\tools\reprise.exe restore --from E:\reprise --machine ws-dev-win11 --dry-run
+   E:\tools\reprise.exe restore --machine ws-dev-win11 --dry-run
    ```
 
 4. Now restore for real, without apps (they're already installed on this PC):
 
    ```powershell
-   E:\tools\reprise.exe restore --from E:\reprise --machine ws-dev-win11 --skip-apps
+   E:\tools\reprise.exe restore --machine ws-dev-win11 --skip-apps
    ```
 
 5. Check that `C:\Users\reprise-test` now has your Documents, `.gitconfig`, `.ssh`, `Storage` and so on, and that dark mode and the other settings changed.
@@ -136,7 +149,7 @@ If anything looked wrong, stop here and tell Claude what you saw. Don't reinstal
 1. Run one last capture, so the snapshot has your latest files:
 
    ```powershell
-   E:\tools\reprise.exe capture --to E:\reprise --to "$HOME\OneDrive\reprise"
+   E:\tools\reprise.exe capture
    ```
 
 2. Safely eject the USB drive and keep it unplugged during the reinstall.
@@ -161,16 +174,15 @@ If anything looked wrong, stop here and tell Claude what you saw. Don't reinstal
 Plug in the USB drive, then:
 
 ```powershell
-$env:REPRISE_RESTIC = "E:\tools\restic.exe"
-E:\tools\reprise.exe restore --from E:\reprise --machine ws-dev-win11 --dry-run
+E:\tools\reprise.exe restore --machine ws-dev-win11 --dry-run
 ```
 
-You'll be asked for your passphrase. The dry run lists the apps it will install, how many files it will put back, and every setting it will change.
+It prints `Using snapshots in E:\reprise`, then asks for your passphrase. The dry run lists the apps it will install, how many files it will put back, and every setting it will change.
 
 ### 3. Restore
 
 ```powershell
-E:\tools\reprise.exe restore --from E:\reprise --machine ws-dev-win11
+E:\tools\reprise.exe restore --machine ws-dev-win11
 ```
 
 - Apps are installed one at a time, like `[12/48] Installing Git.Git...`. Some may show a Windows prompt asking for permission. Click **Yes**.
@@ -202,7 +214,9 @@ Keep the USB drive with the snapshot for a few weeks, in case you notice somethi
 | `"C:Temp" isn't a full path` | You're in Git Bash. Use PowerShell, or put the path in quotes. |
 | `that passphrase doesn't open this snapshot folder` | Check the passphrase on your paper. Passphrases are case-sensitive. |
 | `found snapshots for ws-dev-win11; pass --machine ...` | Add `--machine ws-dev-win11` to the command. |
-| `Downloading restic ...` fails | You're offline. Set `$env:REPRISE_RESTIC = "E:\tools\restic.exe"` first. |
+| `Downloading restic ...` fails | You're offline and reprise can't find restic. Check `restic: E:\tools\restic.exe` is in your config and that the file is there. |
+| `none of the snapshot_folders ... has snapshots in it` | Plug in the USB drive, or add `--from <folder>`. |
+| `needs to know where the snapshots are` | reprise found no config. Check `reprise.config.yaml` is next to `reprise.exe`, or add `--from E:\reprise`. |
 | An app fails with error `0x80070424` or 1601-1603 | The Windows Installer service is broken. In an admin PowerShell, run `Set-Service msiserver -StartupType Manual` and `Start-Service msiserver`, then run the restore again. |
 | An app keeps failing | Install it by hand from its website, then run the restore again to finish the rest. |
 | A setting didn't change | reprise tells Windows to reload its settings, but File Explorer windows that were already open, and some apps, only pick up a change when they restart. Close and reopen them, or sign out and back in. |

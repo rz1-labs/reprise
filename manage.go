@@ -13,16 +13,13 @@ import (
 // runList handles "reprise list": every machine and its snapshots.
 func runList(args []string) error {
 	flags := flag.NewFlagSet("list", flag.ContinueOnError)
-	from := flags.String("from", "", "folder the snapshots are in")
+	from := flags.String("from", "", "folder the snapshots are in (default: snapshot_folders in your config)")
 	machine := flags.String("machine", "", "only show this machine")
 	if err := parseFlags(flags, args); err != nil {
 		return err
 	}
-	if *from == "" {
-		return errors.New("list needs --from <folder>")
-	}
 	var err error
-	if *from, err = absFolder(*from); err != nil {
+	if *from, err = fromFolder("list", *from); err != nil {
 		return err
 	}
 	names, err := machines(*from)
@@ -57,17 +54,14 @@ func runList(args []string) error {
 // runShow handles "reprise show": what one snapshot contains.
 func runShow(args []string) error {
 	flags := flag.NewFlagSet("show", flag.ContinueOnError)
-	from := flags.String("from", "", "folder the snapshots are in")
+	from := flags.String("from", "", "folder the snapshots are in (default: snapshot_folders in your config)")
 	machine := flags.String("machine", "", "whose snapshot to show")
 	snapshot := flags.String("snapshot", "", "which snapshot, by ID or date (default: the newest)")
 	if err := parseFlags(flags, args); err != nil {
 		return err
 	}
-	if *from == "" {
-		return errors.New("show needs --from <folder>")
-	}
 	var err error
-	if *from, err = absFolder(*from); err != nil {
+	if *from, err = fromFolder("show", *from); err != nil {
 		return err
 	}
 	name, err := pickMachine(*from, *machine, true) // showing changes nothing, so no need to confirm
@@ -102,18 +96,18 @@ func runShow(args []string) error {
 // runPrune handles "reprise prune": delete all but the newest snapshots.
 func runPrune(args []string) error {
 	flags := flag.NewFlagSet("prune", flag.ContinueOnError)
-	from := flags.String("from", "", "folder the snapshots are in")
+	from := flags.String("from", "", "folder the snapshots are in (default: snapshot_folders in your config)")
 	machine := flags.String("machine", "", "whose snapshots to prune")
 	keep := flags.Int("keep-last", 0, "how many of the newest snapshots to keep")
 	yes := flags.Bool("yes", false, "don't ask for confirmation")
 	if err := parseFlags(flags, args); err != nil {
 		return err
 	}
-	if *from == "" || *keep < 1 {
-		return errors.New("prune needs --from <folder> and --keep-last <number of snapshots to keep, 1 or more>")
+	if *keep < 1 {
+		return errors.New("prune needs --keep-last <number of snapshots to keep, 1 or more>")
 	}
 	var err error
-	if *from, err = absFolder(*from); err != nil {
+	if *from, err = fromFolder("prune", *from); err != nil {
 		return err
 	}
 	name, err := pickMachine(*from, *machine, *yes)

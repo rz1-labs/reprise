@@ -47,14 +47,29 @@ func runCapture(args []string) error {
 	flags := flag.NewFlagSet("capture", flag.ContinueOnError)
 	var to folderList
 	var skip skips
-	flags.Var(&to, "to", "folder to save the snapshot in (can be given more than once)")
+	flags.Var(&to, "to", "folder to save the snapshot in; can be given more than once (default: snapshot_folders in your config)")
 	machine := flags.String("machine", "", "name for this machine (default: the computer's name)")
 	skip.register(flags)
 	if err := parseFlags(flags, args); err != nil {
 		return err
 	}
+	cfg, home, err := loadConfig()
+	if err != nil {
+		return err
+	}
 	if len(to) == 0 {
-		return errors.New(`capture needs a folder to save to, for example: reprise capture --to E:\reprise`)
+		// No --to: use the config file's snapshot_folders, skipping any
+		// that aren't there right now, like an unplugged USB drive.
+		for _, folder := range cfg.SnapshotFolders {
+			if driveMissing(folder) {
+				fmt.Printf("Skipping %s: its drive isn't connected.\n", folder)
+				continue
+			}
+			to = append(to, folder)
+		}
+	}
+	if len(to) == 0 {
+		return errors.New(`capture needs a folder to save to. Add --to, for example: reprise capture --to E:\reprise, or set snapshot_folders in your config file`)
 	}
 	for i, folder := range to {
 		abs, err := absFolder(folder)
@@ -71,14 +86,6 @@ func runCapture(args []string) error {
 			return err
 		}
 	}
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return err
-	}
-	cfg, err := config.Load(home)
-	if err != nil {
-		return err
-	}
 
 	// Ask for the passphrase first, so the rest can run unattended.
 	isNew := false
@@ -91,7 +98,7 @@ func runCapture(args []string) error {
 	if err != nil {
 		return err
 	}
-	bin, err := restic.Find()
+	bin, err := restic.Find(cfg.Restic)
 	if err != nil {
 		return err
 	}
@@ -240,4 +247,15 @@ func collect(name, home string, cfg config.Config, skip skips) (manifest.Manifes
 	paths = append(paths, m.Dotfiles...)
 	paths = append(paths, m.PersonalFiles...)
 	return m, paths, warnings
+}
+
+// driveMissing reports whether folder is on a drive, like E:, that isn't
+// connected. Folders without a drive letter are never "missing" here.
+func driveMissing(folder string) bool {
+	vol := filepath.VolumeName(folder)
+	if vol == "" {
+		return false
+	}
+	_, err := os.Stat(vol + string(filepath.Separator))
+	return err != nil
 }

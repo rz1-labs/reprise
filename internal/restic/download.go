@@ -31,12 +31,19 @@ var checksums = map[string]string{
 }
 
 // Find returns the path of a restic program to use, downloading one if needed.
-// It looks, in order, at: the REPRISE_RESTIC environment variable, a copy
-// reprise downloaded before, a restic already installed on this computer,
-// and finally downloads the pinned Version from GitHub.
-func Find() (string, error) {
+// It looks, in order, at: the REPRISE_RESTIC environment variable, the
+// preferred path (from the config file; "" for none), a copy reprise
+// downloaded before, a restic already installed on this computer, and
+// finally downloads the pinned Version from GitHub.
+func Find(preferred string) (string, error) {
 	if p := os.Getenv("REPRISE_RESTIC"); p != "" {
 		return p, nil
+	}
+	if preferred != "" {
+		if _, err := os.Stat(preferred); err == nil {
+			return preferred, nil
+		}
+		fmt.Printf("restic isn't at %s, the path in your config file, so reprise will look elsewhere.\n", preferred)
 	}
 	cached, err := cachedPath()
 	if err != nil {
