@@ -25,7 +25,8 @@ Usage:
         Copy every path back from the backup folder to where it came from.
 
 The list is a .txt file with one full path per line (lines starting with #
-are comments), or a .yaml file with "paths:" and, if you like, "destination:".
+are comments), or a .yaml file with "paths:" and, if you like, "destination:"
+and "exclude:" (names to leave out wherever they appear, like node_modules).
 Without --list, reprise-copy looks for reprise-copy.yaml, reprise-copy.yml
 or reprise-copy.txt in the current folder, then next to reprise-copy.
 
@@ -119,7 +120,7 @@ func run(command string, args []string) error {
 		return err
 	}
 
-	opt := simplecopy.Options{DryRun: *dryRun, Log: os.Stdout}
+	opt := simplecopy.Options{DryRun: *dryRun, Log: os.Stdout, Exclude: list.Exclude}
 	var result simplecopy.Result
 	if command == "backup" {
 		fmt.Printf("Copying %d paths from %s into %s\n", len(list.Paths), *listFile, backup)
@@ -170,6 +171,9 @@ func report(r simplecopy.Result, dryRun bool) error {
 		verb = "Would copy"
 	}
 	fmt.Printf("%s %d files, %d already up to date.\n", verb, r.Copied, r.Unchanged)
+	if r.Excluded > 0 {
+		fmt.Printf("Left out %d files and folders matching exclude.\n", r.Excluded)
+	}
 	for _, m := range r.Missing {
 		fmt.Println("Not found, skipped:", m)
 	}

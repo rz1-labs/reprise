@@ -159,3 +159,62 @@ func TestBackupInsideSourceIsSkipped(t *testing.T) {
 		t.Errorf("got %+v, want just a.txt copied", r)
 	}
 }
+
+func TestReadListExclude(t *testing.T) {
+	home := t.TempDir()
+	list := filepath.Join(home, "paths.yaml")
+	write(t, list, "paths:\n  - ~/Documents\nexclude:\n  - node_modules\n  - \"*.tmp\"\n  - \"\"\n")
+
+	l, err := ReadList(list, home)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(l.Exclude) != 2 || l.Exclude[0] != "node_modules" || l.Exclude[1] != "*.tmp" {
+		t.Errorf("exclude is %q", l.Exclude)
+	}
+}
+
+func TestReadListRefusesBadExclude(t *testing.T) {
+	for _, bad := range []string{"src/node_modules", "\"[abc\""} {
+		home := t.TempDir()
+		list := filepath.Join(home, "paths.yaml")
+		write(t, list, "paths:\n  - ~/Documents\nexclude:\n  - "+bad+"\n")
+		if _, err := ReadList(list, home); err == nil {
+			t.Errorf("expected an error for exclude %s", bad)
+		}
+	}
+}
+
+func TestBackupSkipsExcluded(t *testing.T) {
+	root := t.TempDir()
+	src := filepath.Join(root, "Projects")
+	write(t, filepath.Join(src, "app", "main.go"), "code")
+	write(t, filepath.Join(src, "app", "node_modules", "dep", "index.js"), "dep")
+	write(t, filepath.Join(src, "app", "notes.tmp"), "scratch")
+	backup := filepath.Join(root, "backup")
+
+	r := Backup([]string{src}, backup, Options{Exclude: []string{"node_modules", "*.tmp"}})
+	if r.Copied != 1 || r.Excluded != 2 || len(r.Failed) != 0 {
+		t.Errorf("got %+v, want main.go copied and 2 left out", r)
+	}
+	stored := StoredPath(backup, src)
+	if read(t, filepath.Join(stored, "app", "main.go")) != "code" {
+		t.Error("main.go wasn't copied")
+	}
+	for _, gone := range []string{"node_modules", "notes.tmp"} {
+		if _, err := os.Stat(filepath.Join(stored, "app", gone)); !os.IsNotExist(err) {
+			t.Errorf("%s was copied", gone)
+		}
+	}
+}
+
+func TestBackupCopiesListedPathEvenIfExcluded(t *testing.T) {
+	root := t.TempDir()
+	src := filepath.Join(root, "node_modules")
+	write(t, filepath.Join(src, "a.js"), "a")
+
+	r := Backup([]string{src}, filepath.Join(root, "backup"), Options{Exclude: []string{"node_modules"}})
+	if r.Copied != 1 || r.Excluded != 0 {
+		t.Errorf("got %+v, want the listed folder copied", r)
+	}
+}

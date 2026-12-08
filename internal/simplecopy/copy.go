@@ -17,12 +17,17 @@ type Options struct {
 
 	// Log receives one line per copied file. nil means print nothing.
 	Log io.Writer
+
+	// Exclude lists names of files and folders to leave out wherever they
+	// appear, like node_modules. See Excluded.
+	Exclude []string
 }
 
 // Result counts what a backup or restore did.
 type Result struct {
 	Copied    int      // files copied
 	Unchanged int      // files skipped because the copy was already up to date
+	Excluded  int      // files and folders left out because they match Exclude
 	Missing   []string // paths in the list that weren't there to copy
 	Failed    []string // files that couldn't be copied, with the reason
 }
@@ -71,6 +76,15 @@ func copyTree(src, dst, skip string, opt Options, r *Result) {
 		}
 		if skip != "" && path == skip {
 			return filepath.SkipDir // don't walk into the backup folder
+		}
+		// Leave out anything matching Exclude. A path named in the list
+		// itself is always copied: if you listed it, you meant it.
+		if path != src && Excluded(d.Name(), opt.Exclude) {
+			r.Excluded++
+			if d.IsDir() {
+				return filepath.SkipDir // skip the whole folder
+			}
+			return nil
 		}
 
 		// Work out where this file goes: the same relative spot under dst.

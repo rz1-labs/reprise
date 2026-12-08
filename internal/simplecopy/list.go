@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -26,6 +27,11 @@ type List struct {
 
 	// Paths are the files and folders to copy, as full paths.
 	Paths []string `yaml:"paths"`
+
+	// Exclude names files and folders to leave out wherever they appear
+	// inside the paths, like node_modules or *.tmp. It can only be set in a
+	// YAML list. See Excluded for how names are matched.
+	Exclude []string `yaml:"exclude"`
 }
 
 // ReadList reads a list file. A file ending in .yaml or .yml is read as
@@ -66,7 +72,44 @@ func ReadList(path, home string) (List, error) {
 		paths = append(paths, filepath.Clean(p))
 	}
 	l.Paths = paths
+
+	// Check the exclude patterns now, so a typo like "[abc" is reported
+	// before anything is copied instead of quietly matching nothing.
+	var exclude []string
+	for _, e := range l.Exclude {
+		e = strings.TrimSpace(e)
+		if e == "" {
+			continue
+		}
+		if strings.ContainsAny(e, `/\`) {
+			return List{}, fmt.Errorf("%s: exclude %q should be just a name, like node_modules or *.tmp, not a path", path, e)
+		}
+		if _, err := filepath.Match(e, ""); err != nil {
+			return List{}, fmt.Errorf("%s: exclude %q isn't a valid pattern: %w", path, e, err)
+		}
+		exclude = append(exclude, e)
+	}
+	l.Exclude = exclude
 	return l, nil
+}
+
+// Excluded reports whether a file or folder called name matches one of the
+// patterns. A pattern is a plain name (node_modules) or uses * and ? as
+// wildcards (*.tmp). On Windows, where file names ignore case, so does
+// the match.
+func Excluded(name string, patterns []string) bool {
+	if runtime.GOOS == "windows" {
+		name = strings.ToLower(name)
+	}
+	for _, p := range patterns {
+		if runtime.GOOS == "windows" {
+			p = strings.ToLower(p)
+		}
+		if ok, _ := filepath.Match(p, name); ok {
+			return true
+		}
+	}
+	return false
 }
 
 // readTextLines returns the non-empty lines of a text file, leaving out

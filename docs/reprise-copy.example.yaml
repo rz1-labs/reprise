@@ -1,5 +1,6 @@
 # Example list for reprise-copy, in YAML. Unlike a .txt list, it can also
-# say where the backup folder is, so you can leave out --to and --from.
+# say where the backup folder is, so you can leave out --to and --from,
+# and which files and folders to leave out.
 #
 # Use it with:  reprise-copy backup --list reprise-copy.yaml
 
@@ -12,3 +13,9 @@ paths:
   - ~/Pictures
   - ~/.gitconfig
   - D:\Projects
+
+# Files and folders to leave out wherever they turn up inside the paths
+# above. Just a name, not a path; * and ? work as wildcards.
+exclude:
+  - node_modules
+  - "*.tmp"
