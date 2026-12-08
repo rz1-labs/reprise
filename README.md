@@ -67,6 +67,21 @@ skip_apps:
 With `snapshot_folders` set, `reprise capture` and `reprise restore` need no folder at all.
 See [docs/reprise.config.example.yaml](docs/reprise.config.example.yaml) for what each line does.
 
+## Simple copy, without encryption
+
+`reprise-copy` is a second, simpler program in this repo. It doesn't use restic: it copies a list of files and folders into a backup folder as plain files you can open, and copies them back.
+
+```text
+go build -o reprise-copy.exe ./cmd/reprise-copy
+./reprise-copy.exe backup  --list my-paths.txt --to E:\backup
+./reprise-copy.exe restore --list my-paths.txt --from E:\backup
+```
+
+The list is a `.txt` file with one full path per line, or a `.yaml` file with `paths:` and an optional `destination:` (see [docs/reprise-copy.example.txt](docs/reprise-copy.example.txt) and [docs/reprise-copy.example.yaml](docs/reprise-copy.example.yaml)).
+Each path keeps its full location inside the backup, so `C:\Users\you\Documents` is saved as `E:\backup\C\Users\you\Documents`.
+Running `backup` again copies only files that changed. Both commands take `--dry-run`, and `restore` asks before overwriting unless you add `--yes`.
+Nothing is encrypted, so keep the backup folder somewhere private.
+
 ## Guides
 
 - [Reinstall Windows and get your setup back](docs/guides/windows-fresh-install.md)
@@ -93,5 +108,6 @@ The tests include a real capture and restore into temporary folders, so the firs
 | `internal/restic` | Downloads restic and runs it |
 | `internal/config` | Reads `reprise.config.yaml` |
 | `internal/run`, `internal/prompt`, `internal/diskfree` | Running programs, asking questions, checking free space |
+| `cmd/reprise-copy`, `internal/simplecopy` | The simple, unencrypted copy program |
 
 See [docs/spec.md](docs/spec.md) for the full design.

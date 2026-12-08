@@ -1,0 +1,14 @@
+# Example list for reprise-copy, in YAML. Unlike a .txt list, it can also
+# say where the backup folder is, so you can leave out --to and --from.
+#
+# Use it with:  reprise-copy backup --list reprise-copy.yaml
+
+# The backup folder. --to or --from on the command line wins over this.
+destination: E:\backup
+
+# The files and folders to copy. Full paths, ~ or variables like %USERPROFILE%.
+paths:
+  - ~/Documents
+  - ~/Pictures
+  - ~/.gitconfig
+  - D:\Projects

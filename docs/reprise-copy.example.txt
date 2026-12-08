@@ -1,0 +1,10 @@
+# Example list for reprise-copy. One full path per line.
+# Lines starting with # are comments, and blank lines are ignored.
+# Paths can start with ~ (your home folder) or use variables like %USERPROFILE%.
+#
+# Use it with:  reprise-copy backup --list reprise-copy.txt --to E:\backup
+
+~/Documents
+~/Pictures
+~/.gitconfig
+D:\Projects
