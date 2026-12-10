@@ -1,7 +1,10 @@
 # Built programs
 reprise
-reprise.exe
+*.exe
 dist/
+
+# Personal reprise-copy lists (examples live in docs/)
+reprise-copy-paths.yaml
 
 # Local test snapshots (they will hold personal files later)
 test-snapshots/
