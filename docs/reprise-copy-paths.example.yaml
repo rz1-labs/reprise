@@ -1,0 +1,80 @@
+# Example list for reprise-copy: a fuller one for a Windows developer PC.
+# Copy it, rename it, and change the destination and paths to suit you.
+# For the shortest possible list, see reprise-copy.example.yaml.
+#
+# Use it with:  reprise-copy backup --list reprise-copy-paths.yaml
+#
+# If you name your copy reprise-copy.yaml and keep it next to
+# reprise-copy.exe (or in the folder you run it from), you can leave out
+# --list altogether.
+
+# The backup folder. --to or --from on the command line wins over this.
+destination: E:\Backups\my-pc
+
+# The files and folders to copy. Full paths, ~ or variables like %USERPROFILE%.
+# Windows paths can be written as-is; if you quote one, use single quotes
+# ('C:\Users\...'), because double quotes treat \ as an escape.
+paths:
+  - ~/Desktop
+  - ~/Documents
+  - ~/Downloads
+
+  # --- Dotfiles and app settings ---------------------------------------
+  # Paths that don't exist on a machine are just reported and skipped.
+
+  # Git
+  - ~/.gitconfig
+  - ~/.gitignore_global
+
+  # Shells (Git Bash). PowerShell profiles live in ~/Documents, which is above.
+  - ~/.bashrc
+  - ~/.bash_profile
+  - ~/.profile
+
+  # Windows Terminal and WSL
+  - ~/AppData/Local/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState/settings.json
+  - ~/.wslconfig
+
+  # VS Code
+  - ~/AppData/Roaming/Code/User/settings.json
+  - ~/AppData/Roaming/Code/User/keybindings.json
+  - ~/AppData/Roaming/Code/User/snippets
+  - ~/AppData/Roaming/Code/User/profiles
+  - ~/.vscode/argv.json
+
+  # Dev tools
+  - ~/AppData/Roaming/go/env # go env -w settings
+  - ~/AppData/Roaming/GitHub CLI/config.yml # gh settings (not hosts.yml, which holds your login)
+
+  # Claude Code
+  - ~/.claude/CLAUDE.md
+  - ~/.claude/settings.json
+  - ~/.claude/agents
+  - ~/.claude/commands
+  - ~/.claude/skills
+
+  # reprise's own config
+  - ~/.reprise
+
+  # Left out on purpose, because this backup is NOT encrypted and these
+  # hold keys or login tokens. Uncomment only if the backup drive is safe.
+  # - ~/.ssh
+  # - ~/.npmrc
+  # - ~/.claude/.credentials.json
+  # - ~/AppData/Roaming/GitHub CLI/hosts.yml
+
+  # --- Other folders -----------------------------------------------------
+  # Anywhere on any drive works, as long as it's a full path.
+  - D:\Projects
+  - ~/OneDrive
+
+# Files and folders to leave out wherever they turn up inside the paths
+# above. Just a name, not a path; * and ? work as wildcards (like *.tmp).
+# A path you list under paths: is always copied, even if it matches.
+exclude:
+  - node_modules
+  - "*.tmp"
+  # Other folders that can be rebuilt, if you want to leave them out too:
+  # - .venv
+  # - .next
+  # - target
