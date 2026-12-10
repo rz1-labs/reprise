@@ -77,14 +77,16 @@ go build -o reprise-copy.exe ./cmd/reprise-copy
 ./reprise-copy.exe restore --list my-paths.txt --from E:\backup
 ```
 
-The list is a `.txt` file with one full path per line, or a `.yaml` file with `paths:`, an optional `destination:`, and an optional `exclude:` list of names to leave out wherever they appear, such as `node_modules` or `*.tmp` (see [docs/reprise-copy.example.txt](docs/reprise-copy.example.txt) and [docs/reprise-copy.example.yaml](docs/reprise-copy.example.yaml)).
+The list is a `.txt` file with one full path per line, or a `.yaml` file with `paths:`, an optional `destination:`, and an optional `exclude:` list of names to leave out wherever they appear, such as `node_modules` or `*.tmp` (see [docs/reprise-copy.example.txt](docs/reprise-copy.example.txt), [docs/reprise-copy.example.yaml](docs/reprise-copy.example.yaml), and the fuller [docs/reprise-copy-paths.example.yaml](docs/reprise-copy-paths.example.yaml)).
 Each path keeps its full location inside the backup, so `C:\Users\you\Documents` is saved as `E:\backup\C\Users\you\Documents`.
 Running `backup` again copies only files that changed. Both commands take `--dry-run`, and `restore` asks before overwriting unless you add `--yes`.
 Nothing is encrypted, so keep the backup folder somewhere private.
+See [the reprise-copy guide](docs/guides/reprise-copy.md) for a full walkthrough.
 
 ## Guides
 
 - [Reinstall Windows and get your setup back](docs/guides/windows-fresh-install.md)
+- [Back up your files with reprise-copy](docs/guides/reprise-copy.md)
 
 ## Tests
 
